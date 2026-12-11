@@ -3974,6 +3974,13 @@ int hdd_process_bt_sco_profile(hdd_context_t *hdd_ctx,
 		return -EINVAL;
 	}
 
+	adapter = hdd_get_adapter(hdd_ctx, WLAN_HDD_INFRA_STATION);
+	if (!adapter) {
+		hddLog(VOS_TRACE_LEVEL_ERROR,
+		       "%s: No station adapter for the bt profile", __func__);
+		return -EINVAL;
+	}
+
 	INIT_COMPLETION(hdd_ctx->sw_pta_comp);
 
 	hal_status = sme_sw_pta_req(hdd_ctx->hHal, hdd_sw_pta_resp_callback,
@@ -4009,13 +4016,6 @@ int hdd_process_bt_sco_profile(hdd_context_t *hdd_ctx,
 		hdd_ctx->is_sco_enabled = false;
 		mac_ctx->isCoexScoIndSet = 0;
 		return 0;
-	}
-
-	adapter = hdd_get_adapter(hdd_ctx, WLAN_HDD_INFRA_STATION);
-	if (!adapter) {
-		hddLog(VOS_TRACE_LEVEL_ERROR,
-		       "%s: No station adapter to enable bt sco", __func__);
-		return -EINVAL;
 	}
 
 	hdd_sta_ctx = WLAN_HDD_GET_STATION_CTX_PTR(adapter);
