@@ -13824,6 +13824,31 @@ static void csrPrepareJoinReassocReqBuffer( tpAniSirGlobal pMac,
   *  with the component "tSirBssDescription". And since the size of actual 'tSirBssDescription' varies, the receiving side (which is the routine
   *  limJoinReqSerDes() of limSerDesUtils.cc) should keep in mind not to access the components DIRECTLY after tSirRSNie.
   */
+#ifdef WLAN_FEATURE_11W
+/**
+ * csr_use_pmf() - Whether to use PMF for a join or reassociation
+ * @profile: roam profile of the connection
+ * @ies: parsed IEs of the AP to join
+ *
+ * MFPEnabled is only set when the supplicant requires PMF. A supplicant that
+ * wants PMF when the AP supports it sets MFPC in its RSN IE (MFPCapable)
+ * without requiring it. Use PMF then if the AP is capable of it too, as
+ * both RSN IEs negotiate it; otherwise the AP expects protected frames that
+ * the firmware never sends.
+ *
+ * Return: true to use PMF
+ */
+static tANI_BOOLEAN csr_use_pmf(tCsrRoamProfile *profile,
+                                tDot11fBeaconIEs *ies)
+{
+    if (profile->MFPEnabled)
+        return eANI_BOOLEAN_TRUE;
+
+    return profile->MFPCapable && ies && ies->RSN.present &&
+           ((ies->RSN.RSN_Cap[0] >> 7) & 0x1);
+}
+#endif
+
 eHalStatus csrSendJoinReqMsg( tpAniSirGlobal pMac, tANI_U32 sessionId, tSirBssDescription *pBssDescription, 
                               tCsrRoamProfile *pProfile, tDot11fBeaconIEs *pIes, tANI_U16 messageType )
 {
@@ -14222,7 +14247,7 @@ eHalStatus csrSendJoinReqMsg( tpAniSirGlobal pMac, tANI_U32 sessionId, tSirBssDe
         pBuf += sizeof(tANI_U32);
 #ifdef WLAN_FEATURE_11W
         //MgmtEncryption
-        if (pProfile->MFPEnabled)
+        if (csr_use_pmf(pProfile, pIes))
         {
             dwTmp = pal_cpu_to_be32(eSIR_ED_AES_128_CMAC);
         }
@@ -14950,7 +14975,7 @@ eHalStatus csr_fill_reassoc_req(tpAniSirGlobal mac, tANI_U32 session_id,
         buf += sizeof(tANI_U32);
 #ifdef WLAN_FEATURE_11W
         /* MgmtEncryption */
-        if (profile->MFPEnabled)
+        if (csr_use_pmf(profile, ies))
         {
             dw_tmp = pal_cpu_to_be32(eSIR_ED_AES_128_CMAC);
         }
