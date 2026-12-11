@@ -10245,14 +10245,11 @@ hdd_adapter_t* hdd_open_adapter( hdd_context_t *pHddCtx, tANI_U8 session_type,
          //netif_tx_disable(pWlanDev);
          netif_carrier_off(pAdapter->dev);
 
-         if (WLAN_HDD_P2P_CLIENT == session_type ||
-                 WLAN_HDD_P2P_DEVICE == session_type)
-         {
-             /* Initialize the work queue to defer the
-              * back to back RoC request */
-             vos_init_delayed_work(&pAdapter->roc_work,
-                     hdd_p2p_roc_work_queue);
-         }
+         /* Initialize the work queue to defer the back to back RoC
+          * request. A station adapter can receive RoC requests too, and
+          * the adapter stop path flushes this work for every type. */
+         vos_init_delayed_work(&pAdapter->roc_work,
+                 hdd_p2p_roc_work_queue);
 
          break;
       }
@@ -10975,8 +10972,8 @@ VOS_STATUS hdd_stop_adapter( hdd_context_t *pHddCtx, hdd_adapter_t *pAdapter,
                   break;
                }
             }
-          vos_flush_delayed_work(&pAdapter->roc_work);
        }
+       vos_flush_delayed_work(&pAdapter->roc_work);
 #ifdef WLAN_NS_OFFLOAD
          vos_flush_work(&pAdapter->ipv6NotifierWorkQueue);
 #endif
