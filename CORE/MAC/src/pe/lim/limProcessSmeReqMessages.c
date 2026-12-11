@@ -2334,6 +2334,10 @@ __limProcessSmeReassocReq(tpAniSirGlobal pMac, tANI_U32 *pMsgBuf)
     psessionEntry->pLimReAssocReq = pReassocReq;
     psessionEntry->dot11mode = pReassocReq->dot11mode;
     psessionEntry->vhtCapability = IS_DOT11_MODE_VHT(pReassocReq->dot11mode);
+#ifdef WLAN_FEATURE_11W
+    psessionEntry->limRmfEnabled =
+        (eSIR_ED_AES_128_CMAC == pReassocReq->MgmtEncryptionType) ? 1 : 0;
+#endif
 
     /**
      * Reassociate request is expected
