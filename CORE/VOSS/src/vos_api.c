@@ -3990,7 +3990,7 @@ VOS_STATUS vos_smd_open(const char *szname, WCTS_ControlBlockType* wcts_cb)
 	wcts_cb->wctsChannel = wcnss_open_channel(szname,
 						  WCTS_smd_resp_process,
 						  wcts_cb);
-	if (IS_ERR(wcts_cb->wctsChannel)) {
+	if (IS_ERR_OR_NULL(wcts_cb->wctsChannel)) {
 		VOS_TRACE(VOS_MODULE_ID_VOSS, VOS_TRACE_LEVEL_ERROR,
 			  "%s: wcnss_open_channel failed", __func__);
 		return VOS_STATUS_E_INVAL;
