@@ -818,21 +818,24 @@ VOS_STATUS get_mac_buf(char *pfileName,v_VOID_t *pCtx, char* mac, int len)
     int status;
     VOS_STATUS retval = VOS_STATUS_SUCCESS;
     hdd_context_t *pHddCtx = (hdd_context_t*)pCtx;
-    status = request_firmware(&pHddCtx->fw, pfileName, pHddCtx->parent_dev);
-    if(status || !pHddCtx->fw || !pHddCtx->fw->data) {
-        hddLog(VOS_TRACE_LEVEL_FATAL, "%s: Firmware %s download failed",
+    const struct firmware *fw = NULL;
+
+    /*
+     * The file is an optional override. Do not wait for the user mode
+     * helper when it is absent, and do not reuse pHddCtx->fw, which
+     * holds the other firmware images.
+     */
+    status = request_firmware_direct(&fw, pfileName, pHddCtx->parent_dev);
+    if (status || !fw || !fw->data || fw->size < (size_t)len) {
+        hddLog(VOS_TRACE_LEVEL_INFO, "%s: no usable %s",
                 __func__, pfileName);
         retval = VOS_STATUS_E_FAILURE;
     }
     else {
-        memcpy(mac, (v_VOID_t *)pHddCtx->fw->data, len);
-        hddLog(VOS_TRACE_LEVEL_FATAL, "%s: Firmware size",
-                        __func__);
-        /*hddLog(VOS_TRACE_LEVEL_FATAL, "%s: Firmware size = %d",
-                __func__, pHddCtx->fw->size);*/
-
+        memcpy(mac, fw->data, len);
         retval = VOS_STATUS_SUCCESS;
     }
+    release_firmware(fw);
     return retval;
 }
 /* Added by WB20195992 for get mac. -end */
