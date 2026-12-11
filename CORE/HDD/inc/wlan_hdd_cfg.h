@@ -3281,7 +3281,7 @@ This feature requires the dependent cfg.ini "gRoamPrefer5GHz" set to 1 */
  * sae_enabled - Enable/Disable SAE support in driver
  * @Min: 0
  * @Max: 1
- * @Default: 1
+ * @Default: 0
  *
  * This ini is used to enable/disable SAE support in driver
  * Driver will update config to supplicant based on this config.
@@ -3295,7 +3295,14 @@ This feature requires the dependent cfg.ini "gRoamPrefer5GHz" set to 1 */
  */
 
 #define CFG_IS_SAE_ENABLED_NAME    "sae_enabled"
-#define CFG_IS_SAE_ENABLED_DEFAULT (1)
+/*
+ * Off by default: SAE needs NL80211_WPA_VERSION_3 in the connect request
+ * with current wpa_supplicant, and kernels that predate it (such as 4.14)
+ * reject that with -EINVAL before the driver is called. With SAE advertised,
+ * wpa_supplicant picks it for WPA2/WPA3 transition networks and never gets
+ * connected; without it, it uses WPA2-PSK there.
+ */
+#define CFG_IS_SAE_ENABLED_DEFAULT (0)
 #define CFG_IS_SAE_ENABLED_MIN     (0)
 #define CFG_IS_SAE_ENABLED_MAX     (1)
 
