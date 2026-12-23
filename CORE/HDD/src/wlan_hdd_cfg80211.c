@@ -17405,7 +17405,9 @@ int wlan_hdd_cfg80211_set_privacy(hdd_adapter_t *pAdapter,
         {
             pWextState->wpaVersion = IW_AUTH_WPA_VERSION_WPA;
         }
-        else if (NL80211_WPA_VERSION_2 == req->crypto.wpa_versions)
+        /* WPA3 (version 3) is WPA2 with SAE as the key management */
+        else if (req->crypto.wpa_versions &
+                 (NL80211_WPA_VERSION_2 | NL80211_WPA_VERSION_3))
         {
             pWextState->wpaVersion = IW_AUTH_WPA_VERSION_WPA2;
         }
